@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# GNSS raw downloads / temporary RINEX outputs
+gnss/data/raw/*
+!gnss/data/raw/.gitkeep
+gnss/data/processed/*
+!gnss/data/processed/.gitkeep
+

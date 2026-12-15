@@ -18,7 +18,7 @@ Unified outdoor and multi-floor indoor campus navigation system targeting **RNS 
    - Environment-configured NTRIP client (`gnss/ntripClient.js`) with RTCM3 message-type inspection.
    - Offline RINEX 3.0 / Hatanaka inspection & RTKLIB `.pos` evaluation CLI (`gnss/rinex_processor.py`).
 5. **Mobile-First Frontend & Preserved Smart Canteen**:
-   - 12-screen navigation SPA (`frontend/index.html`) featuring Google Maps college search for Bengaluru, walking routes, Street View coverage, and interactive SVG indoor floor plans.
+   - Navigation SPA (`frontend/index.html`) with an embedded Leaflet/OpenStreetMap view, Bengaluru place search, live browser GPS, walking routes, and indoor floor plans.
    - Preserved Smart Canteen Live Occupancy & Barcode Scanner dashboard at `/canteen.html` (`POST /scan`, WebSocket broadcasts, `/health`).
 6. **Deterministic Campus Assistant (`POST /api/assistant/query`)**:
    - Translates natural-language questions into verified search and navigation tool calls without hallucinating locations or routes.
@@ -62,7 +62,7 @@ Unified outdoor and multi-floor indoor campus navigation system targeting **RNS 
 │   ├── canteen.html        # Preserved Smart Canteen Live Dashboard
 │   ├── app.js / style.css  # Preserved Canteen Dashboard assets
 │   ├── css/nav.css
-│   └── js/{api,mapRenderer,navApp,positioningClient}.js
+│   └── js/{api,leafletCampusMap,mapRenderer,navApp,positioningClient}.js
 ├── gnss/
 │   ├── ntripClient.js
 │   └── rinex_processor.py
@@ -76,7 +76,7 @@ Unified outdoor and multi-floor indoor campus navigation system targeting **RNS 
 
 ## Quick Start
 
-1. Copy `.env.example` to `backend/.env` and adjust settings. To enable the live Bengaluru college map, configure `GOOGLE_MAPS_API_KEY` with a browser key restricted to your app's HTTP referrers and the Maps JavaScript API, Places API (New), and Routes API. Without a key, the rest of the app starts and the map screen shows the setup requirement.
+1. Copy `.env.example` to `backend/.env` and adjust settings. The embedded Bengaluru map uses OpenStreetMap tiles and does not require a Google Maps key. College search and walking routes use public OSM-based services; user-initiated browser location requires HTTPS (or localhost) and location permission.
 2. Install dependencies (already installed in `backend/node_modules`):
    ```powershell
    cd backend

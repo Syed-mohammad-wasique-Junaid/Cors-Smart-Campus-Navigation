@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Navigation — RNSIT &amp; SOI CORS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="css/nav.css" />
+</head>
+<body class="theme-light">
+  <!-- SPLASH / ONBOARDING OVERLAY -->
+  <section id="screen-splash" class="splash-overlay hidden" aria-label="Onboarding">
+    <div class="splash-card">
+      <div class="splash-badge">RNSIT Bengaluru &bull; Hybrid Navigation</div>
+      <h1>Smart Campus Navigation</h1>
+      <p class="splash-lead">
+        Unified outdoor &amp; multi-floor indoor guidance powered by deterministic graph routing,
+        QR floor checkpoints, and Survey of India CORS readiness.
+      </p>
+      <ul class="splash-points">
+        <li><strong>Outdoors:</strong> Smartphone GNSS with CORS/RTK integration where supported hardware &amp; NTRIP access exist.</li>
+        <li><strong>Indoors:</strong> Instant floor &amp; corridor verification via QR checkpoints (e.g. <code>QR-CSE-F2-001</code>).</li>
+        <li><strong>Data Transparency:</strong> Building &amp; room layouts are currently tagged <code>sample_placeholder</code> until surveyed.</li>
+      </ul>
+      <div class="splash-actions">
+        <button id="btn-splash-start" class="btn btn-primary btn-lg">Start Navigating</button>
+        <button id="btn-splash-info" class="btn btn-ghost">Campus Info</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand" id="brand-home-trigger" role="button" tabindex="0">
+        <span class="brand-mark">🧭</span>
+        <div>
+          <div class="brand-title">RNSIT Smart Wayfinder</div>
+          <div class="brand-sub">Hybrid Outdoor/Indoor &bull; CORS Ready</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <nav class="top-links" aria-label="Main sections">
+          <button class="top-link" data-nav="screen-map">Explore map</button>
+          <button class="top-link" data-nav="screen-search">Places</button>
+          <button class="top-link" data-nav="screen-navigation">Directions</button>
+        </nav>
+        <button id="pos-status-pill" class="status-pill status-uncertain" title="View Positioning &amp; CORS Status">
+          <span class="pill-dot"></span>
+          <span id="pos-pill-text">Location Uncertain</span>
+        </button>
+        <button id="btn-open-assistant" class="btn btn-secondary btn-sm">AI Assistant</button>
+        <button id="btn-open-settings" class="icon-button" aria-label="Settings">Settings</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+      <!-- 1. HOME SCREEN -->
+      <section id="screen-home" class="screen" aria-label="Home">
+        <div class="hero-card home-intro">
+          <div class="hero-top">
+            <div>
+              <h2>Where do you want to go?</h2>
+              <p class="muted">Search buildings, classrooms, labs, offices, or scan a QR checkpoint.</p>
+            </div>
+            <span id="offline-badge" class="chip hidden">Offline Cache Active</span>
+          </div>
+          <div class="search-bar-row">
+            <input id="home-search-input" type="search" placeholder="Try 'Room 301', 'CSE Lab', 'Library', 'Admin'..." autocomplete="off" />
+            <button id="btn-home-search" class="btn btn-primary">Search</button>
+          </div>
+          <div class="quick-row">
+            <button class="btn btn-secondary btn-sm" data-nav="screen-map">Explore campus map</button>
+            <button class="btn btn-secondary btn-sm" data-nav="screen-navigation">Plan a route</button>
+            <button class="btn btn-secondary btn-sm" data-nav="screen-floors">Browse indoor floors</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Current Position</h3>
+              <button class="link-btn" data-nav="screen-positioning">Details &rarr;</button>
+            </div>
+            <div id="home-pos-summary" class="pos-summary-box">
+              <div class="pos-state-title" id="home-pos-state">Location Uncertain</div>
+              <div class="muted small" id="home-pos-detail">Enable GPS outdoors or scan a QR checkpoint indoors.</div>
+            </div>
+            <div class="btn-group-wrap">
+              <button id="btn-home-gps" class="btn btn-primary btn-sm">Get Browser GPS</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Smart Canteen Live</h3>
+              <a href="/canteen.html" class="link-btn">Open Dashboard &rarr;</a>
+            </div>
+            <div class="canteen-widget">
+              <div>
+                <div class="metric-big" id="home-canteen-occ">0</div>
+                <div class="muted small">People Inside</div>
+              </div>
+              <div>
+                <div id="home-canteen-crowd" class="chip chip-ok">Less Crowded</div>
+                <div class="muted small" id="home-canteen-scans">Total scans: 0</div>
+              </div>
+              <button id="btn-nav-canteen" class="btn btn-secondary btn-sm">Navigate to Canteen</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Popular RNSIT Destinations</h3>
+            <button class="link-btn" data-nav="screen-search">Browse All &rarr;</button>
+          </div>
+          <div id="popular-destinations" class="dest-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Destinations</h3>
+            <button id="btn-clear-recent" class="link-btn">Clear</button>
+          </div>
+          <div id="recent-destinations" class="dest-grid">
+            <div class="empty-msg">No recent destinations yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CAMPUS MAP SCREEN -->
+      <section id="screen-map" class="screen active" aria-label="Campus Map">
+        <div class="screen-head">
+          <div>
+            <h2 id="map-campus-title">Bengaluru colleges</h2>
+            <p id="map-campus-subtitle" class="muted small">Search any college in Bengaluru to open its live map and walking directions.</p>
+          </div>
+          <div class="btn-group-wrap">
+            <button id="btn-map-center" class="btn btn-ghost btn-sm" disabled>Center college</button>
+            <button id="btn-map-indoor" class="btn btn-secondary btn-sm">Indoor demo</button>
+          </div>
+        </div>
+
+        <div class="map-wrapper card">
+          <div class="live-map-controls"><form id="college-search-form" class="live-map-search"><input id="college-search-input" type="search" placeholder="Search a Bengaluru college" aria-label="Search a Bengaluru college" autocomplete="off" required /><button id="college-search-submit" class="btn btn-primary btn-sm" type="submit">Search</button></form><button id="btn-map-location" class="btn btn-secondary btn-sm">Use my location</button><div id="college-search-results" class="college-search-results hidden" role="listbox" aria-label="College search results"></div></div>
+          <div id="campus-map" class="map-canvas" role="application" aria-label="Interactive Bengaluru map"></div>
+          <canvas id="fallback-map-canvas" class="map-canvas hidden"></canvas>
+          <div id="map-mode-badge" class="map-overlay-badge">Live map · Bengaluru</div>
+        </div>
+
+        <div id="google-route-card" class="card google-route-card"><div class="google-route-header"><div><strong id="google-route-title">Choose a Bengaluru college</strong><p id="google-route-summary" class="muted small">Search for a college, then start live walking guidance from your location.</p></div><button id="btn-route-google" class="btn btn-primary btn-sm" disabled>Walk there</button></div><ol id="google-route-steps" class="google-route-steps"></ol></div>
+
+        <div id="map-selection-card" class="card hidden"></div>
+      </section>
+
+      <!-- 3. DESTINATION SEARCH SCREEN -->
+      <section id="screen-search" class="screen" aria-label="Search Destinations">
+        <div class="screen-head">
+          <div>
+            <h2>Find a Destination</h2>
+            <p class="muted small">Search by building, room number, lab, office, or department</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="search-bar-row">
+            <input id="search-input" type="search" placeholder="Search rooms, buildings, labs (e.g. 301, CSE, library)..." autocomplete="off" />
+            <button id="btn-exec-search" class="btn btn-primary">Find</button>
+          </div>
+          <div id="search-category-chips" class="chip-row">
+            <button class="filter-chip active" data-cat="">All</button>
+            <button class="filter-chip" data-cat="classroom">Classrooms</button>
+            <button class="filter-chip" data-cat="computer_lab">Computer Labs</button>
+            <button class="filter-chip" data-cat="administrative_office">Offices</button>
+            <button class="filter-chip" data-cat="library">Library</button>
+            <button class="filter-chip" data-cat="seminar_hall">Seminar Halls</button>
+            <button class="filter-chip" data-cat="cafeteria">Cafeteria</button>
+          </div>
+        </div>
+
+        <div id="search-results" class="results-list"></div>
+      </section>
+
+      <!-- 4. BUILDING DETAILS SCREEN -->
+      <section id="screen-building" class="screen" aria-label="Building Details">
+        <div class="screen-head">
+          <button class="btn btn-ghost btn-sm" data-nav="screen-search">&larr; Back</button>
+          <h2 id="bldg-detail-title">Building Details</h2>
+        </div>
+        <div id="bldg-detail-content" class="card">
+          <div class="empty-msg">Select a building from Search or the Campus Map.</div>
+        </div>
+      </section>
+
+      <!-- 5. FLOOR SELECTION & INDOOR FLOORPLAN SCREEN -->
+      <section id="screen-floors" class="screen" aria-label="Indoor Floors">
+        <div class="screen-head">
+          <div>
+            <h2>Indoor Floor Plans</h2>
+            <p class="muted small">Inspect corridors, rooms, staircases, elevators, and indoor routes</p>
+          </div>
+          <select id="floor-building-select" class="select-input" aria-label="Select building"></select>
+        </div>
+
+        <div id="floor-tabs" class="chip-row"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 id="floor-plan-title">Floor Plan</h3>
+            <span class="chip">sample_placeholder</span>
+          </div>
+          <div id="indoor-svg-container" class="indoor-svg-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h3>Rooms on This Floor</h3>
+          <div id="floor-rooms-list" class="results-list"></div>
+        </div>
+      </section>
+
+      <!-- 6. ACTIVE NAVIGATION SCREEN -->
+      <section id="screen-navigation" class="screen" aria-label="Active Navigation">
+        <div class="screen-head">
+          <div>
+            <h2 id="nav-dest-title">Active Route</h2>
+            <p class="muted small" id="nav-dest-subtitle">Select a destination to begin turn-by-turn guidance</p>
+          </div>
+          <div class="btn-group-wrap">
+            <button id="btn-nav-alternatives" class="btn btn-secondary btn-sm">Alternatives</button>
+          </div>
+        </div>
+
+        <details id="route-planner" class="route-planner" open>
+          <summary class="planner-summary">Plan or change a route</summary>
+          <div class="planner-content" aria-label="Plan a campus route">
+          <div class="planner-title">
+            <span class="eyebrow">DIRECTIONS</span>
+            <h2>Plan your campus journey</h2>
+            <p class="muted">Choose a real starting point or use your phone’s location.</p>
+          </div>
+          <div class="planner-fields">
+            <label>Starting point
+              <select id="route-origin-select" class="select-input">
+                <option value="">Choose a starting point</option>
+              </select>
+            </label>
+            <label>Destination
+              <input id="route-destination-input" type="search" list="route-destination-options" placeholder="Search rooms, buildings, and campus places" autocomplete="off" />
+              <datalist id="route-destination-options"></datalist>
+            </label>
+          </div>
+          <div class="planner-actions">
+            <button id="btn-route-current-location" class="btn btn-secondary">Use my current location</button>
+            <button id="btn-route-plan" class="btn btn-primary">Find route</button>
+          </div>
+          <p id="route-planner-status" class="planner-status" aria-live="polite"></p>
+          </div>
+        </details>
+
+        <div id="nav-empty-state" class="empty-route-state">
+          <span class="empty-route-mark">↗</span>
+          <div><strong>Your route will appear here</strong><p class="muted">Pick a start and destination above to get outdoor and indoor directions.</p></div>
+        </div>
+
+        <div id="nav-active-container" class="hidden">
+          <div class="card nav-context-card">
+            <div class="nav-mode-row">
+              <div>
+                <span class="nav-next-label">SEAMLESS CAMPUS ROUTE</span>
+                <p id="nav-mode-caption" class="muted small">Outdoor paths connect directly to indoor corridors and rooms.</p>
+              </div>
+              <div class="nav-mode-switch" role="group" aria-label="Route view">
+                <button type="button" class="nav-mode-btn active" data-route-mode="outdoor">Outdoor</button>
+                <button type="button" class="nav-mode-btn" data-route-mode="indoor">Indoor</button>
+              </div>
+            </div>
+            <div id="nav-outdoor-view" class="route-context-view">
+              <div class="route-context-icon">⌖</div>
+              <div><strong>Campus pathways</strong><p class="muted small">Follow the outdoor leg to your building entrance.</p></div>
+              <button id="btn-route-open-map" class="btn btn-secondary btn-sm">Open campus map</button>
+            </div>
+            <div id="nav-indoor-view" class="route-context-view hidden">
+              <div class="route-context-heading"><strong id="nav-indoor-title">Indoor floor guide</strong><span class="chip">Floor plan</span></div>
+              <div id="nav-indoor-svg" class="indoor-svg-wrap"></div>
+              <p id="nav-indoor-note" class="muted small">Scan a checkpoint to confirm your building and floor.</p>
+            </div>
+          </div>
+          <div class="nav-banner card">
+            <div class="nav-next-label">Next Instruction</div>
+            <div id="nav-current-instruction" class="nav-next-text">--</div>
+            <div class="nav-metrics-row">
+              <div><strong id="nav-total-dist">0 m</strong><span class="muted small">Total Distance</span></div>
+              <div><strong id="nav-total-time">0 min</strong><span class="muted small">Est. Time</span></div>
+              <div><strong id="nav-step-progress">1 / 1</strong><span class="muted small">Step</span></div>
+            </div>
+            <div class="btn-group-wrap">
+              <button id="btn-nav-prev-step" class="btn btn-ghost btn-sm">&larr; Prev</button>
+              <button id="btn-nav-next-step" class="btn btn-primary btn-sm">Next Step &rarr;</button>
+              <button id="btn-nav-recalc" class="btn btn-secondary btn-sm">Recalculate</button>
+              <label class="toggle-inline">
+                <input type="checkbox" id="nav-accessible-toggle" />
+                <span>Accessible (No Stairs)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="nav-pos-alert" class="alert-box hidden"></div>
+
+          <div class="card">
+            <h3>Turn-by-Turn Directions</h3>
+            <ol id="nav-steps-list" class="steps-list"></ol>
+          </div>
+          <div class="card nav-camera-card">
+            <div class="card-header">
+              <div><h3>Camera navigation</h3><p class="muted small">Scan an indoor checkpoint to confirm your floor and recalculate the route from there.</p></div>
+              <span class="chip">QR checkpoints</span>
+            </div>
+            <div class="qr-video-box">
+              <video id="qr-video" playsinline muted class="hidden"></video>
+              <div id="qr-camera-placeholder" class="muted small">Camera is stopped. Open it to confirm your position at a checkpoint.</div>
+            </div>
+            <div class="btn-group-wrap">
+              <button id="btn-qr-start-cam" class="btn btn-primary btn-sm">Open camera navigation</button>
+              <button id="btn-qr-stop-cam" class="btn btn-ghost btn-sm">Close camera</button>
+              <button id="btn-nav-qr" class="btn btn-secondary btn-sm">Enter checkpoint manually</button>
+            </div>
+            <p id="qr-cam-status" class="muted small"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. QR SCANNER SCREEN -->
+      <section id="screen-qr" class="screen" aria-label="QR Scanner">
+        <div class="screen-head">
+          <div>
+            <h2>Indoor QR Checkpoint Scanner</h2>
+            <p class="muted small">Confirm your exact building and floor indoors</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Validate Checkpoint ID</h3>
+            <p class="muted small">For route guidance, open camera navigation from the active route. Checkpoints update your indoor position and floor.</p>
+            <div class="search-bar-row">
+              <input id="qr-manual-input" type="text" placeholder="e.g. QR-CSE-F2-001" />
+              <button id="btn-qr-validate" class="btn btn-primary">Verify</button>
+            </div>
+            <div id="qr-validate-result" class="qr-result-box hidden"></div>
+
+            <h4 class="mt-md">Sample Checkpoints (Testing)</h4>
+            <div id="qr-sample-buttons" class="chip-row"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. POSITIONING & CORS STATUS SCREEN -->
+      <section id="screen-positioning" class="screen" aria-label="Positioning Status">
+        <div class="screen-head">
+          <div>
+            <h2>Positioning &amp; Survey of India CORS</h2>
+            <p class="muted small">Honest fix quality, accuracy, and indoor/outdoor state machine</p>
+          </div>
+          <div class="btn-group-wrap">
+            <button id="btn-pos-refresh-gps" class="btn btn-primary btn-sm">Read Browser GPS</button>
+            <button id="btn-pos-refresh-status" class="btn btn-ghost btn-sm">Refresh Backend</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Normalized Position Telemetry</h3>
+            <dl id="pos-telemetry-dl" class="kv-list"></dl>
+            <div id="pos-warnings-box" class="alert-box hidden"></div>
+          </div>
+
+          <div class="card">
+            <h3>SOI CORS &amp; NTRIP Status</h3>
+            <dl id="cors-telemetry-dl" class="kv-list"></dl>
+            <p class="muted small mt-sm">
+              Reference portal: <a href="https://cors.surveyofindia.gov.in" target="_blank" rel="noopener">cors.surveyofindia.gov.in</a>.
+              RTK Fixed is reported only when both an authorized RTCM stream and a compatible rover fix are verified.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. ROUTE ALTERNATIVES SCREEN -->
+      <section id="screen-alternatives" class="screen" aria-label="Route Alternatives">
+        <div class="screen-head">
+          <button class="btn btn-ghost btn-sm" data-nav="screen-navigation">&larr; Back to Route</button>
+          <h2>Route Alternatives</h2>
+        </div>
+        <div id="alternatives-list" class="results-list">
+          <div class="empty-msg">Calculate a route first to compare standard, accessible, and alternate paths.</div>
+        </div>
+      </section>
+
+      <!-- 10. SETTINGS SCREEN -->
+      <section id="screen-settings" class="screen" aria-label="Settings">
+        <div class="screen-head">
+          <h2>Settings &amp; Preferences</h2>
+        </div>
+        <div class="card settings-form">
+          <div class="setting-row">
+            <div>
+              <strong>Default Accessible Routing</strong>
+              <div class="muted small">Prefer elevators and ramps; avoid staircases</div>
+            </div>
+            <input type="checkbox" id="setting-accessible" />
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Graph Routing Algorithm</strong>
+              <div class="muted small">Both are deterministic; A* uses an admissible Haversine bound</div>
+            </div>
+            <select id="setting-algorithm" class="select-input">
+              <option value="astar">A* (Admissible)</option>
+              <option value="dijkstra">Dijkstra</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Offline Campus Cache</strong>
+              <div class="muted small" id="setting-cache-status">Checking cache...</div>
+            </div>
+            <button id="btn-refresh-cache" class="btn btn-secondary btn-sm">Update Cache</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Onboarding &amp; Campus Guide</strong>
+              <div class="muted small">Review system architecture and data notices</div>
+            </div>
+            <button id="btn-replay-splash" class="btn btn-ghost btn-sm">Show Onboarding</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. CAMPUS INFO / HELP SCREEN -->
+      <section id="screen-info" class="screen" aria-label="Campus Info">
+        <div class="screen-head">
+          <h2>RNSIT Campus Information &amp; Help</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Campus Overview</h3>
+            <p id="info-campus-address" class="muted"></p>
+            <p class="mt-sm small">
+              <strong>Data Integrity Notice:</strong> Campus center coordinates come from public reference data;
+              internal building footprints, room nodes, and QR checkpoint anchors are labeled
+              <code>sample_placeholder</code> pending field survey.
+            </p>
+            <div class="btn-group-wrap mt-md">
+              <button id="btn-emergency-exit" class="btn btn-danger btn-sm">Emergency Exit Route</button>
+              <a href="/canteen.html" class="btn btn-secondary btn-sm">Smart Canteen Dashboard</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3>How Hybrid Positioning Works</h3>
+            <ol class="help-list">
+              <li><strong>Outdoors:</strong> Uses browser/smartphone GNSS, or CORS-corrected GNSS when a verified rover + SOI NTRIP stream are active.</li>
+              <li><strong>Entering a Building:</strong> Within 12m of an entrance, state transitions to <code>BUILDING_TRANSITION</code> and prompts for QR confirmation.</li>
+              <li><strong>Indoors:</strong> Scanning a checkpoint like <code>QR-CSE-F2-001</code> sets <code>INDOOR_QR</code> with confirmed floor and recalculates indoor turns.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR (Mobile-first, works on desktop too) -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-tab active" data-nav="screen-map"><span>🗺</span><small>Map</small></button>
+      <button class="nav-tab" data-nav="screen-search"><span>⌕</span><small>Places</small></button>
+      <button class="nav-tab" data-nav="screen-navigation"><span>↗</span><small>Directions</small></button>
+      <button class="nav-tab" data-nav="screen-floors"><span>▤</span><small>Indoor</small></button>
+      <button class="nav-tab" data-nav="screen-info"><span>···</span><small>More</small></button>
+    </nav>
+  </div>
+
+  <!-- AI ASSISTANT DRAWER -->
+  <aside id="assistant-drawer" class="drawer hidden" aria-label="AI Campus Assistant">
+    <div class="drawer-card">
+      <div class="card-header">
+        <div>
+          <h3>Campus Navigation Assistant</h3>
+          <p class="muted small">Deterministic tool-calling grounded in verified campus data</p>
+        </div>
+        <button id="btn-close-assistant" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div id="assistant-messages" class="assistant-messages">
+        <div class="assistant-msg bot">
+          Ask me to find a room, lab, office, accessible route, emergency exit, or canteen crowd status.
+        </div>
+      </div>
+      <div class="chip-row">
+        <button class="filter-chip assistant-prompt" data-q="Take me to Room 301">Room 301</button>
+        <button class="filter-chip assistant-prompt" data-q="Find the closest accessible route to the library">Accessible Library</button>
+        <button class="filter-chip assistant-prompt" data-q="Where is the administrative office?">Admin Office</button>
+        <button class="filter-chip assistant-prompt" data-q="How crowded is the canteen?">Canteen Crowd</button>
+      </div>
+      <div class="search-bar-row mt-sm">
+        <input id="assistant-input" type="text" placeholder="Ask a campus navigation question..." />
+        <button id="btn-assistant-send" class="btn btn-primary">Ask</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="js/navApp.js"></script>
+</body>
+</html>
+
