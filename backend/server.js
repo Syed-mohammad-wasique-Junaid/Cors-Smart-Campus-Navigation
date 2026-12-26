@@ -154,6 +154,8 @@ function createAppServer(options = {}) {
   // ===============================
   // Preserved Barcode / Canteen Scan Endpoint (with hardened validation)
   // ===============================
+  app.use("/scan", createRateLimiter({ windowMs: 60_000, maxRequests: 60 }));
+
   app.post("/scan", (req, res) => {
     const rawCode = req.body?.code;
 

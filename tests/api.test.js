@@ -4,7 +4,9 @@ const assert = require("node:assert/strict");
 const { createAppServer } = require("../backend/server");
 
 describe("Backend REST API Integration", () => {
-  const { server } = createAppServer();
+  const { server } = createAppServer({
+    env: { ...process.env, ADMIN_API_TOKEN: "test-token" },
+  });
   let baseUrl = "";
 
   const ready = new Promise((resolve) => {
@@ -146,9 +148,12 @@ describe("Backend REST API Integration", () => {
     const posJson = await posOk.json();
     assert.equal(posJson.position.state, "OUTDOOR_GNSS");
 
+    const denied = await fetch(`${baseUrl}/api/closures`, { method: "POST" });
+    assert.equal(denied.status, 401);
+
     const closureRes = await fetch(`${baseUrl}/api/closures`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-admin-token": "test-token" },
       body: JSON.stringify({ edge_id: "edge-plaza-admin", reason: "Test closure" }),
     });
     assert.equal(closureRes.status, 201);
@@ -156,7 +161,7 @@ describe("Backend REST API Integration", () => {
 
     const delClosure = await fetch(
       `${baseUrl}/api/closures/${closureJson.closure.closure_id}`,
-      { method: "DELETE" }
+      { method: "DELETE", headers: { "x-admin-token": "test-token" } }
     );
     assert.equal(delClosure.status, 200);
   });
