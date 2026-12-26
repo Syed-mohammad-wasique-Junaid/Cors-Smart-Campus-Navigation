@@ -219,7 +219,7 @@ function createCampusRouter({
 
   router.post("/closures", (req, res) => {
     const requiredToken = env.ADMIN_API_TOKEN;
-    if (requiredToken && req.headers["x-admin-token"] !== requiredToken) {
+    if (!requiredToken || req.headers["x-admin-token"] !== requiredToken) {
       return res.status(401).json({ error: "Unauthorized admin token." });
     }
     const { edge_id, reason, ends_at } = req.body || {};
@@ -235,7 +235,7 @@ function createCampusRouter({
 
   router.delete("/closures/:id", (req, res) => {
     const requiredToken = env.ADMIN_API_TOKEN;
-    if (requiredToken && req.headers["x-admin-token"] !== requiredToken) {
+    if (!requiredToken || req.headers["x-admin-token"] !== requiredToken) {
       return res.status(401).json({ error: "Unauthorized admin token." });
     }
     const updated = repo.deactivateClosure(req.params.id);

@@ -5,7 +5,7 @@ This roadmap follows the phased delivery model, keeping the application runnable
 ## Phase 1 — Discovery & Baseline Stabilization (Current)
 - [x] Inspect repository structure, dependencies, and runtime behavior.
 - [x] Verify local startup (`GET /health`, `GET /`).
-- [x] Produce audit & planning documentation (`CODEBASE_AUDIT.md`, `EXISTING_FEATURES.md`, `FEATURE_GAP_ANALYSIS.md`, `PROPOSED_ARCHITECTURE.md`, `DEVELOPMENT_ROADMAP.md`).
+- [x] Produce planning documentation (`PROPOSED_ARCHITECTURE.md`, `DEVELOPMENT_ROADMAP.md`).
 - [ ] **Immediate Stabilization Fixes**:
   - Fix `frontend/app.js` WebSocket URL (use relative host instead of hardcoded Render URL, with configurable fallback).
   - Fix `renderActivity` XSS vulnerability (`textContent` instead of `innerHTML`).
