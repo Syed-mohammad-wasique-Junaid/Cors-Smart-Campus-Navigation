@@ -17,5 +17,5 @@ The full relational and spatial DDL is defined in [`database/schema.sql`](../dat
 | `position_reports` | `report_id` | `session_id`, `source`, `fix_status`, `state` | Optional position telemetry log |
 
 ## Local Development Adapter
-When `DATABASE_URL` is unset, `CampusRepository` loads [`backend/src/data/rnsitSeed.js`](../backend/src/data/rnsitSeed.js) with identical entity fields and verification flags (`public_reference` vs `sample_placeholder`).
+When `DATABASE_URL` is unset, `CampusRepository` loads [`backend/src/data/campuses/rnsit-bengaluru.js`](../backend/src/data/campuses/rnsit-bengaluru.js) with identical entity fields and verification flags (`public_reference` vs `sample_placeholder`).
 

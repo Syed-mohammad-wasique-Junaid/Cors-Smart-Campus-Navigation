@@ -209,7 +209,7 @@ function createAppServer(options = {}) {
       occupancy,
       peakOccupancy,
       totalScans,
-      campusLoaded: Boolean(repo.getCampus("rnsit-bengaluru")),
+      campusLoaded: Boolean(repo.getCampus()),
       corsStatus: corsService.getStatus().ntrip.status,
     });
   });
