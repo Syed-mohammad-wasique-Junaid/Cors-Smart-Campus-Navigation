@@ -3,7 +3,7 @@
 ## 1. Data Provenance & Verification Policy
 Every campus entity carries a `verification_status` field:
 - `public_reference`: Campus center (`12.9011° N, 77.5181° E`) and official institutional address (`RNS Farms Road, Channasandra, Rajarajeshwari Nagar Post, Bengaluru 560098`).
-- `sample_placeholder`: Building footprints, entrance coordinates, floor plans, room positions, navigation nodes/edges, and QR checkpoint anchors currently seeded in [`backend/src/data/rnsitSeed.js`](../backend/src/data/rnsitSeed.js).
+- `sample_placeholder`: Building footprints, entrance coordinates, floor plans, room positions, navigation nodes/edges, and QR checkpoint anchors currently seeded in [`backend/src/data/campuses/rnsit-bengaluru.js`](../backend/src/data/campuses/rnsit-bengaluru.js).
 - `verified`: Reserved for field-surveyed coordinates (total station / RTK-CORS / verified CAD floor plans).
 
 **No fabricated surveyed accuracy is claimed for placeholder data.**

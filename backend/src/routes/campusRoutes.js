@@ -23,7 +23,7 @@ function createCampusRouter({
 
   router.get("/campus", (req, res) => {
     const campuses = repo.getCampuses();
-    const primary = repo.getCampus("rnsit-bengaluru");
+    const primary = repo.getCampus();
     res.json({
       campuses,
       activeCampus: primary,
@@ -80,7 +80,7 @@ function createCampusRouter({
   });
 
   router.get("/graph", (req, res) => {
-    const campus = repo.getCampus("rnsit-bengaluru");
+    const campus = repo.getCampus();
     const outdoorNodes = repo
       .getNodes()
       .filter(

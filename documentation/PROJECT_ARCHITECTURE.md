@@ -5,7 +5,7 @@ Modular monolith built on **Node.js (v24) + Express (`^4.22.1`) + `ws` (`^8.18.3
 
 ## 2. Backend Layers (`backend/`)
 - **Entry Point (`backend/server.js`)**: Configures Helmet CSP, CORS, JSON body limit (`256kb`), API rate limiting, static asset hosting, WebSocket broadcast server, preserved `/scan` and `/health` endpoints, and mounts `/api`. Exports `createAppServer()` for deterministic integration testing.
-- **Data Layer (`backend/src/repositories/campusRepository.js`, `backend/src/data/rnsitSeed.js`)**: Indexes campuses, buildings, floors, rooms, navigation nodes, edges, QR checkpoints, and active route closures. Mirrors `database/schema.sql`.
+- **Data Layer (`backend/src/repositories/campusRepository.js`, `backend/src/data/campuses/rnsit-bengaluru.js`)**: Indexes campuses, buildings, floors, rooms, navigation nodes, edges, QR checkpoints, and active route closures. Mirrors `database/schema.sql`.
 - **Services (`backend/src/services/`)**:
   - `navigationEngine.js`: Weighted graph $G=(V,E)$ with admissible A* and Dijkstra, multi-floor traversal, accessible filtering, closures, and alternative routes.
   - `searchService.js`: Alias and partial-match scoring across buildings, rooms, gates, and parking.

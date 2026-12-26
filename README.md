@@ -35,7 +35,7 @@ Unified outdoor and multi-floor indoor campus navigation system targeting **RNS 
 │   ├── package.json
 │   ├── server.js
 │   └── src/
-│       ├── data/rnsitSeed.js
+│       ├── data/{loadCampuses.js,campuses/}
 │       ├── middleware/{corsHeaders,rateLimit}.js
 │       ├── repositories/campusRepository.js
 │       ├── routes/campusRoutes.js
@@ -92,6 +92,6 @@ Unified outdoor and multi-floor indoor campus navigation system targeting **RNS 
 
 From the workspace root (or `backend` via `npm test`):
 ```powershell
-node --test tests/navigation.test.js tests/positioning.test.js tests/api.test.js
+node --test tests/navigation.test.js tests/positioning.test.js tests/api.test.js tests/campusData.test.js
 ```
 

@@ -1,4 +1,4 @@
-const RNSIT_SEED = require("../data/rnsitSeed");
+const { loadCampuses, DEFAULT_CAMPUS_ID } = require("../data/loadCampuses");
 
 /**
  * Campus data repository.
@@ -6,7 +6,7 @@ const RNSIT_SEED = require("../data/rnsitSeed");
  * designed to mirror `database/schema.sql` (PostgreSQL + PostGIS) for seamless DB swap.
  */
 class CampusRepository {
-  constructor(seedData = RNSIT_SEED) {
+  constructor(seedData = loadCampuses()) {
     this.data = JSON.parse(JSON.stringify(seedData));
     this.rebuildIndexes();
   }
@@ -27,7 +27,7 @@ class CampusRepository {
     return this.data.campuses;
   }
 
-  getCampus(campusId = "rnsit-bengaluru") {
+  getCampus(campusId = DEFAULT_CAMPUS_ID) {
     return this.campusById.get(campusId) || null;
   }
 
