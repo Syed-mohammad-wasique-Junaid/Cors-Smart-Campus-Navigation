@@ -33,6 +33,11 @@
 
   <div class="app-shell">
     <!-- TOP BAR -->
+    <div style="display:flex;gap:8px;align-items:center;padding:6px 12px;flex-wrap:wrap">
+      <label for="campus-select">College</label>
+      <select id="campus-select" style="max-width:100%"></select>
+      <small id="campus-data-label" class="muted"></small>
+    </div>
     <header class="topbar">
       <div class="brand" id="brand-home-trigger" role="button" tabindex="0">
         <span class="brand-mark">🧭</span>
@@ -147,7 +152,7 @@
         </div>
 
         <div class="map-wrapper card">
-          <div class="live-map-controls"><form id="college-search-form" class="live-map-search"><input id="college-search-input" type="search" placeholder="Search a Bengaluru college" aria-label="Search a Bengaluru college" autocomplete="off" required /><button id="college-search-submit" class="btn btn-primary btn-sm" type="submit">Search</button></form><button id="btn-map-location" class="btn btn-secondary btn-sm">Use my location</button><div id="college-search-results" class="college-search-results hidden" role="listbox" aria-label="College search results"></div></div>
+          <div class="live-map-controls"><form id="college-search-form" class="live-map-search"><input id="college-search-input" type="search" placeholder="Search a place nearby" aria-label="Search a Bengaluru college" autocomplete="off" required /><button id="college-search-submit" class="btn btn-primary btn-sm" type="submit">Search</button></form><button id="btn-map-location" class="btn btn-secondary btn-sm">Use my location</button><div id="college-search-results" class="college-search-results hidden" role="listbox" aria-label="College search results"></div></div>
           <div id="campus-map" class="map-canvas" role="application" aria-label="Interactive Bengaluru map"></div>
           <canvas id="fallback-map-canvas" class="map-canvas hidden"></canvas>
           <div id="map-mode-badge" class="map-overlay-badge">Live map · Bengaluru</div>

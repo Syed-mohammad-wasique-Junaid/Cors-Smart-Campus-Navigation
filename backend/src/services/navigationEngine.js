@@ -63,7 +63,7 @@ class NavigationEngine {
   /**
    * Finds the closest outdoor navigable node to a WGS84 coordinate.
    */
-  findNearestOutdoorNode(latitude, longitude, maxSnapMeters = 1500) {
+  findNearestOutdoorNode(latitude, longitude, maxSnapMeters = 1500, campusId = null) {
     if (!isValidCoordinate(latitude, longitude)) return null;
     const outdoorTypes = new Set([
       "campus_gate",
@@ -76,7 +76,7 @@ class NavigationEngine {
     let best = null;
     let bestDist = Infinity;
 
-    for (const node of this.repo.getNodes()) {
+    for (const node of this.repo.getNodes(campusId)) {
       if (!outdoorTypes.has(node.node_type)) continue;
       if (!isValidCoordinate(node.latitude, node.longitude)) continue;
       const dist = haversineMeters(latitude, longitude, node.latitude, node.longitude);
@@ -470,7 +470,9 @@ class NavigationEngine {
     if (!resolvedStartId && startCoordinates) {
       const snapped = this.findNearestOutdoorNode(
         startCoordinates.latitude,
-        startCoordinates.longitude
+        startCoordinates.longitude,
+        1500,
+        this.resolveDestination(destination || {})?.node?.campus_id || null
       );
       if (!snapped) {
         return { ok: false, error: "Could not resolve start position to a campus node.", code: 400 };

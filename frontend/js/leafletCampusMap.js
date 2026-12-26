@@ -1,5 +1,5 @@
-const CENTER = [12.9716, 77.5946];
-const BENGALURU_BOUNDS = { south: 12.72, west: 77.36, north: 13.20, east: 77.86 };
+let CENTER = [12.9716, 77.5946];
+let AREA = { south: 12.72, west: 77.36, north: 13.20, east: 77.86 };
 const PHOTON = "https://photon.komoot.io/api/";
 const VALHALLA = "https://valhalla1.openstreetmap.de/route";
 
@@ -24,7 +24,7 @@ export class LeafletCampusMap {
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>',
     }).addTo(this.map);
-    this.badgeEl.textContent = "Live map · Bengaluru";
+    this.badgeEl.textContent = "Live map";
     document.getElementById("btn-map-center").disabled = false;
     this.bindSearch();
     setTimeout(() => this.map.invalidateSize(), 100);
@@ -48,20 +48,20 @@ export class LeafletCampusMap {
     this.searchAbort = new AbortController();
     const submit = document.getElementById("college-search-submit");
     submit.disabled = true;
-    this.badgeEl.textContent = "Searching Bengaluru…";
+    this.badgeEl.textContent = "Searching nearby…";
     try {
-      const params = new URLSearchParams({ q: `${query}, Bengaluru, Karnataka`, lat: String(CENTER[0]), lon: String(CENTER[1]), limit: "12", lang: "en" });
+      const params = new URLSearchParams({ q: query, lat: String(CENTER[0]), lon: String(CENTER[1]), limit: "12", lang: "en" });
       const response = await fetch(`${PHOTON}?${params}`, { signal: this.searchAbort.signal, headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("College search is temporarily unavailable. Please try again.");
       const data = await response.json();
       const results = (data.features || []).filter((feature) => {
         const [lon, lat] = feature.geometry?.coordinates || [];
-        return Number.isFinite(lat) && Number.isFinite(lon) && lat >= BENGALURU_BOUNDS.south && lat <= BENGALURU_BOUNDS.north && lon >= BENGALURU_BOUNDS.west && lon <= BENGALURU_BOUNDS.east;
+        return Number.isFinite(lat) && Number.isFinite(lon) && lat >= AREA.south && lat <= AREA.north && lon >= AREA.west && lon <= AREA.east;
       });
       this.searchResults = results;
       this.resultsEl.replaceChildren();
       if (!results.length) {
-        this.renderSearchMessage("No results found in Bengaluru. Try the full college name.");
+        this.renderSearchMessage("No results found near this campus. Try the full name.");
       } else {
         results.forEach((feature, index) => {
           const p = feature.properties || {};
@@ -70,12 +70,12 @@ export class LeafletCampusMap {
           const button = document.createElement("button");
           button.type = "button"; button.dataset.index = String(index); button.setAttribute("role", "option");
           const strong = document.createElement("strong"); strong.textContent = name;
-          const small = document.createElement("small"); small.textContent = locality || p.osm_value || "Bengaluru";
+          const small = document.createElement("small"); small.textContent = locality || p.osm_value || "Nearby";
           button.append(strong, small); this.resultsEl.append(button);
         });
       }
       this.resultsEl.classList.remove("hidden");
-      this.badgeEl.textContent = `${results.length} result${results.length === 1 ? "" : "s"} · Bengaluru`;
+      this.badgeEl.textContent = `${results.length} result${results.length === 1 ? "" : "s"} nearby`;
     } catch (error) {
       if (error.name !== "AbortError") { this.renderSearchMessage(error.message); this.resultsEl.classList.remove("hidden"); this.badgeEl.textContent = "Search unavailable"; }
     } finally { submit.disabled = false; }
@@ -99,7 +99,7 @@ export class LeafletCampusMap {
     this.map.setView(this.destination, 16);
     this.resultsEl.classList.add("hidden");
     this.titleEl.textContent = name;
-    this.subtitleEl.textContent = [p.street, p.suburb, p.city || p.district, p.state].filter(Boolean).join(", ") || "Bengaluru, Karnataka";
+    this.subtitleEl.textContent = [p.street, p.suburb, p.city || p.district, p.state].filter(Boolean).join(", ") || "On this campus";
     this.routeTitleEl.textContent = `Directions to ${name}`;
     this.routeSummaryEl.textContent = this.position ? "Destination selected. Start walking to get a live route." : "Destination selected. Turn on your location, then start walking directions.";
     document.getElementById("btn-route-google").disabled = false;
@@ -212,7 +212,28 @@ export class LeafletCampusMap {
 
   centerCampus() { this.map?.setView(this.destination || this.position || CENTER, this.destination || this.position ? 16 : 12); }
   initOrUpdate() { if (this.map) setTimeout(() => this.map.invalidateSize(), 50); }
-  setGraph() {}
+  setGraph(graph) {
+    const campus = graph?.campus;
+    if (!this.map || !campus) return;
+    CENTER = [campus.latitude, campus.longitude];
+    AREA = { south: campus.latitude - 0.25, north: campus.latitude + 0.25, west: campus.longitude - 0.25, east: campus.longitude + 0.25 };
+    this.map.setView(CENTER, 16);
+    this.titleEl.textContent = campus.campus_name;
+    this.subtitleEl.textContent = campus.address;
+    const nodes = new Map(graph.outdoorNodes.map((n) => [n.node_id, [n.latitude, n.longitude]]));
+    for (const e of graph.outdoorEdges) {
+      const line = [nodes.get(e.source_node_id), nodes.get(e.destination_node_id)];
+      if (line[0] && line[1]) L.polyline(line, { color: "#64748b", weight: 2 }).addTo(this.map);
+    }
+    for (const b of graph.buildings) {
+      const label = document.createElement("span");
+      label.textContent = b.verification_status === "verified" ? b.building_name : `${b.building_name} (unverified)`;
+      L.circleMarker([b.latitude, b.longitude], { radius: 7, color: "#0f766e", fillOpacity: 0.8 })
+        .addTo(this.map)
+        .bindTooltip(label)
+        .on("click", () => this.selectCollege({ geometry: { coordinates: [b.longitude, b.latitude] }, properties: { name: b.building_name } }));
+    }
+  }
   setRoute() {}
   setUserPosition(position) {
     const lat = Number(position?.latitude ?? position?.lat), lon = Number(position?.longitude ?? position?.lng);

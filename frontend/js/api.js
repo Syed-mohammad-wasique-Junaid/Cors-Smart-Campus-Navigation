@@ -1,4 +1,11 @@
-const CACHE_KEY = "scn_campus_cache_v1";
+const SELECTED_KEY = "scn_campus_id";
+export const campusId = localStorage.getItem(SELECTED_KEY) || "rnsit-bengaluru";
+const CACHE_KEY = `scn_campus_cache_v1_${campusId}`;
+
+export function selectCampus(id) {
+  localStorage.setItem(SELECTED_KEY, id);
+  location.reload();
+}
 
 function getSessionId() {
   let id = localStorage.getItem("scn_session_id");
@@ -12,7 +19,7 @@ function getSessionId() {
 async function apiFetch(path, options = {}) {
   const headers = {
     "Content-Type": "application/json",
-    "X-Session-Id": getSessionId(),
+    "X-Session-Id": `${getSessionId()}-${campusId}`.slice(0, 64),
     ...(options.headers || {}),
   };
 
@@ -27,9 +34,9 @@ async function apiFetch(path, options = {}) {
 export async function loadCampusBundle() {
   try {
     const [campus, graph, checkpoints, canteen] = await Promise.all([
-      apiFetch("/api/campus"),
-      apiFetch("/api/graph"),
-      apiFetch("/api/checkpoints"),
+      apiFetch(`/api/campus?campusId=${encodeURIComponent(campusId)}`),
+      apiFetch(`/api/graph?campusId=${encodeURIComponent(campusId)}`),
+      apiFetch(`/api/checkpoints?campusId=${encodeURIComponent(campusId)}`),
       apiFetch("/api/canteen/status"),
     ]);
     const bundle = {
@@ -64,7 +71,7 @@ export function getCacheMeta() {
 }
 
 export function searchDestinations(q, category = "", limit = 20) {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ campusId });
   if (q) params.set("q", q);
   if (category) params.set("category", category);
   params.set("limit", String(limit));
@@ -107,7 +114,7 @@ export function validateQrCheckpoint(code, expectedFloorId = null) {
 export function queryAssistant(query, startNodeId = null) {
   return apiFetch("/api/assistant/query", {
     method: "POST",
-    body: JSON.stringify({ query, startNodeId }),
+    body: JSON.stringify({ query, startNodeId, campusId }),
   });
 }
 

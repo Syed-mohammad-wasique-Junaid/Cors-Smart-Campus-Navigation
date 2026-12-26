@@ -21,19 +21,25 @@ function createCampusRouter({
         "default"
     ).slice(0, 64);
 
+  // The college named in ?campusId=, or the default one.
+  const pickCampus = (id) => repo.getCampus(String(id || "")) || repo.getCampus();
+
   router.get("/campus", (req, res) => {
     const campuses = repo.getCampuses();
-    const primary = repo.getCampus();
+    const primary = pickCampus(req.query.campusId);
+    const id = primary.campus_id;
+    const buildingIds = new Set(repo.getBuildings(id).map((b) => b.building_id));
+    const inCampus = (item) => buildingIds.has(item.building_id);
     res.json({
       campuses,
       activeCampus: primary,
       counts: {
-        buildings: repo.getBuildings().length,
-        floors: repo.data.floors.length,
-        rooms: repo.getAllRooms().length,
-        nodes: repo.getNodes().length,
-        edges: repo.getEdges().length,
-        qrCheckpoints: repo.getCheckpoints().length,
+        buildings: buildingIds.size,
+        floors: repo.data.floors.filter(inCampus).length,
+        rooms: repo.getAllRooms().filter(inCampus).length,
+        nodes: repo.getNodes(id).length,
+        edges: repo.getEdges(id).length,
+        qrCheckpoints: repo.getCheckpoints().filter((q) => q.campus_id === id).length,
       },
     });
   });
@@ -80,9 +86,10 @@ function createCampusRouter({
   });
 
   router.get("/graph", (req, res) => {
-    const campus = repo.getCampus();
+    const campus = pickCampus(req.query.campusId);
+    const id = campus.campus_id;
     const outdoorNodes = repo
-      .getNodes()
+      .getNodes(id)
       .filter(
         (n) =>
           n.floor_id === null ||
@@ -91,7 +98,7 @@ function createCampusRouter({
       );
     const outdoorNodeIds = new Set(outdoorNodes.map((n) => n.node_id));
     const outdoorEdges = repo
-      .getEdges()
+      .getEdges(id)
       .filter(
         (e) =>
           outdoorNodeIds.has(e.source_node_id) &&
@@ -100,7 +107,7 @@ function createCampusRouter({
 
     res.json({
       campus,
-      buildings: repo.getBuildings(),
+      buildings: repo.getBuildings(id),
       outdoorNodes,
       outdoorEdges,
       closures: repo.getClosures().filter((c) => c.active),
@@ -114,7 +121,11 @@ function createCampusRouter({
         ? req.query.category.trim()
         : null;
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
-    const results = searchService.search(q, { category, limit });
+    const results = searchService.search(q, {
+      category,
+      limit,
+      campusId: pickCampus(req.query.campusId).campus_id,
+    });
     res.json({ query: q, category, count: results.length, results });
   });
 
@@ -192,7 +203,8 @@ function createCampusRouter({
   });
 
   router.get("/checkpoints", (req, res) => {
-    res.json({ checkpoints: repo.getCheckpoints() });
+    const id = pickCampus(req.query.campusId).campus_id;
+    res.json({ checkpoints: repo.getCheckpoints().filter((q) => q.campus_id === id) });
   });
 
   router.post("/checkpoints/validate", (req, res) => {
@@ -251,6 +263,7 @@ function createCampusRouter({
       query: req.body?.query,
       sessionId,
       startNodeId: req.body?.startNodeId || null,
+      campusId: pickCampus(req.body?.campusId).campus_id,
     });
     if (!result.ok) {
       return res.status(result.code || 400).json({ error: result.error });

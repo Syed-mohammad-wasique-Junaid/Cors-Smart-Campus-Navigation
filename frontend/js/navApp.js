@@ -1,5 +1,7 @@
 import {
   loadCampusBundle,
+  campusId,
+  selectCampus,
   getCacheMeta,
   searchDestinations,
   getBuildingDetails,
@@ -16,7 +18,7 @@ import {
 import { renderIndoorFloorSvg } from "./mapRenderer.js";
 import { LeafletCampusMap } from "./leafletCampusMap.js";
 
-const RECENT_KEY = "scn_recent_dests_v1";
+const RECENT_KEY = `scn_recent_dests_v1_${localStorage.getItem("scn_campus_id") || "rnsit-bengaluru"}`;
 const PREFS_KEY = "scn_prefs_v1";
 
 const state = {
@@ -883,6 +885,19 @@ async function sendAssistantMessage(rawText) {
   log.scrollTop = log.scrollHeight;
 }
 
+function populateCampusPicker(info) {
+  const select = document.getElementById("campus-select");
+  select.replaceChildren(
+    ...(info?.campuses || []).map((c) => new Option(c.campus_name, c.campus_id, false, c.campus_id === campusId))
+  );
+  select.addEventListener("change", () => selectCampus(select.value));
+  // Emergency exits are mapped only inside surveyed buildings.
+  document.getElementById("btn-emergency-exit").hidden = info?.activeCampus?.campus_id !== "rnsit-bengaluru";
+  const status = info?.activeCampus?.verification_status;
+  document.getElementById("campus-data-label").textContent =
+    status === "verified" ? "Verified data" : status === "unverified_osm" ? "Unverified map data" : "Sample data";
+}
+
 async function bootstrap() {
   applyTheme();
 
@@ -925,6 +940,7 @@ async function bootstrap() {
       ? `Cached at ${new Date(cacheMeta).toLocaleString()}`
       : "Not cached yet";
 
+    populateCampusPicker(bundle.campus);
     mapController.setGraph(bundle.graph);
     populateRouteOrigins(bundle.graph);
     updateCanteenWidget(bundle.canteen);
@@ -938,7 +954,7 @@ async function bootstrap() {
       opt.textContent = b.building_name;
       bldgSelect.appendChild(opt);
     });
-    if (bundle.graph?.buildings?.[0]) {
+    if (bundle.graph?.buildings?.[0]?.number_of_floors > 0) {
       await loadBuildingFloors(bundle.graph.buildings[0].building_id);
     }
 
