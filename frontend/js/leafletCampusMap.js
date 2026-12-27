@@ -211,7 +211,7 @@ export class LeafletCampusMap {
   }
 
   centerCampus() { this.map?.setView(this.destination || this.position || CENTER, this.destination || this.position ? 16 : 12); }
-  initOrUpdate() { if (this.map) setTimeout(() => this.map.invalidateSize(), 50); }
+  initOrUpdate() { if (this.map) setTimeout(() => { this.map.invalidateSize(); this.fitRoute(); }, 50); }
   setGraph(graph) {
     const campus = graph?.campus;
     if (!this.map || !campus) return;
@@ -221,7 +221,7 @@ export class LeafletCampusMap {
     this.titleEl.textContent = campus.campus_name;
     this.subtitleEl.textContent = campus.address;
     const nodes = new Map(graph.outdoorNodes.map((n) => [n.node_id, [n.latitude, n.longitude]]));
-    for (const e of graph.outdoorEdges) {
+    for (const e of graph.outdoorEdges.filter((edge) => edge.verification_status !== "sample_placeholder")) {
       const line = [nodes.get(e.source_node_id), nodes.get(e.destination_node_id)];
       if (line[0] && line[1]) L.polyline(line, { color: "#64748b", weight: 2 }).addTo(this.map);
     }
@@ -234,7 +234,30 @@ export class LeafletCampusMap {
         .on("click", () => this.selectCollege({ geometry: { coordinates: [b.longitude, b.latitude] }, properties: { name: b.building_name } }));
     }
   }
-  setRoute() {}
+  setRoute(route) {
+    if (!this.map) return;
+    this.campusRoute?.remove();
+    this.campusRoute = null;
+    const points = (route?.outdoorCoordinates || []).map(([lon, lat]) => [lat, lon]);
+    if (points.length < 2) return;
+    const end = (at, color, text) => L.circleMarker(at, { radius: 9, color: "#fff", weight: 3, fillColor: color, fillOpacity: 1 }).bindTooltip(text, { permanent: true });
+    this.campusRoute = L.layerGroup([
+      L.polyline(points, { color: "#fff", weight: 10 }),
+      L.polyline(points, { color: "#1677ff", weight: 6 }),
+      end(points[0], "#16a34a", "Start"),
+      end(points[points.length - 1], "#dc2626", "Destination"),
+    ]).addTo(this.map);
+    this.pendingBounds = L.latLngBounds(points).pad(0.2);
+    this.fitRoute();
+  }
+
+  // The map can only zoom to a route while it is visible.
+  fitRoute() {
+    if (!this.pendingBounds || !this.mapEl.offsetWidth) return;
+    this.map.invalidateSize();
+    this.map.fitBounds(this.pendingBounds);
+    this.pendingBounds = null;
+  }
   setUserPosition(position) {
     const lat = Number(position?.latitude ?? position?.lat), lon = Number(position?.longitude ?? position?.lng);
     if (Number.isFinite(lat) && Number.isFinite(lon)) this.onPosition({ coords: { latitude: lat, longitude: lon, accuracy: Number(position.accuracy) || 30 } });
