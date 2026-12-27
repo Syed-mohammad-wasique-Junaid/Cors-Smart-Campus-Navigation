@@ -63,7 +63,7 @@ class NavigationEngine {
   /**
    * Finds the closest outdoor navigable node to a WGS84 coordinate.
    */
-  findNearestOutdoorNode(latitude, longitude, maxSnapMeters = 1500) {
+  findNearestOutdoorNode(latitude, longitude, maxSnapMeters = 1500, campusId = null) {
     if (!isValidCoordinate(latitude, longitude)) return null;
     const outdoorTypes = new Set([
       "campus_gate",
@@ -76,7 +76,7 @@ class NavigationEngine {
     let best = null;
     let bestDist = Infinity;
 
-    for (const node of this.repo.getNodes()) {
+    for (const node of this.repo.getNodes(campusId)) {
       if (!outdoorTypes.has(node.node_type)) continue;
       if (!isValidCoordinate(node.latitude, node.longitude)) continue;
       const dist = haversineMeters(latitude, longitude, node.latitude, node.longitude);
@@ -359,6 +359,19 @@ class NavigationEngine {
           continue;
         }
 
+        // Join the many short pieces of an imported path into one step.
+        if (type === "walk" && toNode.label === "Path junction") {
+          text = "Follow the path";
+          const last = instructions[instructions.length - 1];
+          if (last && last.instruction.startsWith("Follow the path")) {
+            last.distance += edge.distance;
+            last.estimatedTimeSeconds += edge.estimated_travel_time;
+            last.nodeId = toNode.node_id;
+            last.instruction = `Follow the path for ${Math.round(last.distance)} m`;
+            continue;
+          }
+        }
+
         instructions.push({
           step: stepCounter++,
           type,
@@ -470,7 +483,9 @@ class NavigationEngine {
     if (!resolvedStartId && startCoordinates) {
       const snapped = this.findNearestOutdoorNode(
         startCoordinates.latitude,
-        startCoordinates.longitude
+        startCoordinates.longitude,
+        1500,
+        this.resolveDestination(destination || {})?.node?.campus_id || null
       );
       if (!snapped) {
         return { ok: false, error: "Could not resolve start position to a campus node.", code: 400 };

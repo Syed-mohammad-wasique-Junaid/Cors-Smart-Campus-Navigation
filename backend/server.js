@@ -16,6 +16,9 @@ const { QrService } = require("./src/services/qrService");
 const { AssistantService } = require("./src/services/assistantService");
 const { createCampusRouter } = require("./src/routes/campusRoutes");
 
+const { loadCampuses } = require("./src/data/loadCampuses");
+const { applyRealOutdoor } = require("./src/data/realOutdoor");
+
 loadEnvFiles();
 
 function createAppServer(options = {}) {
@@ -24,6 +27,7 @@ function createAppServer(options = {}) {
 
   app.use(
     helmet({
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -99,7 +103,7 @@ function createAppServer(options = {}) {
   // ===============================
   // Smart Campus Navigation Services
   // ===============================
-  const repo = new CampusRepository();
+  const repo = new CampusRepository(options.seedData);
   const navigationEngine = new NavigationEngine(repo);
   const searchService = new SearchService(repo);
   const corsService = new CorsService(env);
@@ -231,7 +235,9 @@ function createAppServer(options = {}) {
 }
 
 if (require.main === module) {
-  const { server, services } = createAppServer();
+  const { server, services } = createAppServer({
+    seedData: applyRealOutdoor(loadCampuses()),
+  });
   const PORT = process.env.PORT || 3000;
   services.corsService.startIfConfigured();
   server.listen(PORT, () => {

@@ -2,6 +2,8 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 
 const { CampusRepository } = require("../backend/src/repositories/campusRepository");
+// Sample data only, so imported map files cannot change these results.
+const DEMO = require("../backend/src/data/campuses/rnsit-bengaluru");
 const { CorsService } = require("../backend/src/services/corsService");
 const { PositioningEngine, STATES } = require("../backend/src/services/positioningEngine");
 const { QrService } = require("../backend/src/services/qrService");
@@ -9,7 +11,7 @@ const { extractRtcm3MessageTypes } = require("../gnss/ntripClient");
 
 describe("Hybrid PositioningEngine, QrService & RTCM3 Parser", () => {
   it("accepts valid smartphone GNSS reading and rejects invalid/stale coordinates", () => {
-    const repo = new CampusRepository();
+    const repo = new CampusRepository(DEMO);
     const cors = new CorsService({});
     const engine = new PositioningEngine(repo, cors);
 
@@ -38,7 +40,7 @@ describe("Hybrid PositioningEngine, QrService & RTCM3 Parser", () => {
   });
 
   it("classifies weak GNSS and rejects spoofed RTK Fixed without verified CORS/rover", () => {
-    const repo = new CampusRepository();
+    const repo = new CampusRepository(DEMO);
     const cors = new CorsService({});
     const engine = new PositioningEngine(repo, cors);
 
@@ -66,7 +68,7 @@ describe("Hybrid PositioningEngine, QrService & RTCM3 Parser", () => {
   });
 
   it("detects anomalous position jumps and building entrance transitions", () => {
-    const repo = new CampusRepository();
+    const repo = new CampusRepository(DEMO);
     const cors = new CorsService({});
     const engine = new PositioningEngine(repo, cors);
 
@@ -97,7 +99,7 @@ describe("Hybrid PositioningEngine, QrService & RTCM3 Parser", () => {
   });
 
   it("validates QR checkpoints and detects floor mismatch", () => {
-    const repo = new CampusRepository();
+    const repo = new CampusRepository(DEMO);
     const cors = new CorsService({});
     const engine = new PositioningEngine(repo, cors);
     const qr = new QrService(repo, engine);

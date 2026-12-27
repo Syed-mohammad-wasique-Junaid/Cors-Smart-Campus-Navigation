@@ -5,28 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Campus Navigation — RNSIT &amp; SOI CORS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="css/nav.css" />
+  <link rel="stylesheet" href="css/theme.css" />
 </head>
 <body class="theme-light">
   <!-- SPLASH / ONBOARDING OVERLAY -->
   <section id="screen-splash" class="splash-overlay hidden" aria-label="Onboarding">
     <div class="splash-card">
-      <div class="splash-badge">RNSIT Bengaluru &bull; Hybrid Navigation</div>
-      <h1>Smart Campus Navigation</h1>
-      <p class="splash-lead">
-        Unified outdoor &amp; multi-floor indoor guidance powered by deterministic graph routing,
-        QR floor checkpoints, and Survey of India CORS readiness.
-      </p>
+      <div class="splash-badge">Campus Wayfinder</div>
+      <h1>Where do you want to go?</h1>
+      <p class="splash-lead">Choose your college, pick a start and a destination, and follow the route on the map.</p>
       <ul class="splash-points">
-        <li><strong>Outdoors:</strong> Smartphone GNSS with CORS/RTK integration where supported hardware &amp; NTRIP access exist.</li>
-        <li><strong>Indoors:</strong> Instant floor &amp; corridor verification via QR checkpoints (e.g. <code>QR-CSE-F2-001</code>).</li>
-        <li><strong>Data Transparency:</strong> Building &amp; room layouts are currently tagged <code>sample_placeholder</code> until surveyed.</li>
+        <li>Indoor room directions are a demo at RNSIT only.</li>
+        <li>Map data is not yet surveyed, so check signs on the way.</li>
       </ul>
       <div class="splash-actions">
-        <button id="btn-splash-start" class="btn btn-primary btn-lg">Start Navigating</button>
-        <button id="btn-splash-info" class="btn btn-ghost">Campus Info</button>
+        <button id="btn-splash-start" class="btn btn-primary btn-lg">Open the map</button>
+        <button id="btn-splash-info" class="btn btn-ghost">About this campus</button>
       </div>
     </div>
   </section>
@@ -37,8 +34,8 @@
       <div class="brand" id="brand-home-trigger" role="button" tabindex="0">
         <span class="brand-mark">🧭</span>
         <div>
-          <div class="brand-title">RNSIT Smart Wayfinder</div>
-          <div class="brand-sub">Hybrid Outdoor/Indoor &bull; CORS Ready</div>
+          <div class="brand-title">Campus Wayfinder</div>
+          <div class="brand-sub">Find any place on your campus</div>
         </div>
       </div>
 
@@ -56,6 +53,11 @@
         <button id="btn-open-settings" class="icon-button" aria-label="Settings">Settings</button>
       </div>
     </header>
+    <div class="campus-bar">
+      <label for="campus-select">Your college</label>
+      <select id="campus-select"></select>
+      <small id="campus-data-label" class="muted"></small>
+    </div>
 
     <!-- MAIN CONTENT AREA -->
     <main class="main-content">
@@ -141,19 +143,26 @@
             <p id="map-campus-subtitle" class="muted small">Search any college in Bengaluru to open its live map and walking directions.</p>
           </div>
           <div class="btn-group-wrap">
-            <button id="btn-map-center" class="btn btn-ghost btn-sm" disabled>Center college</button>
-            <button id="btn-map-indoor" class="btn btn-secondary btn-sm">Indoor demo</button>
+            <button id="btn-map-center" class="btn btn-ghost btn-sm" disabled>Show whole campus</button>
+            <button class="btn btn-go" data-nav="screen-navigation">Get directions</button>
+            <button id="btn-map-indoor" class="btn btn-secondary btn-sm">Indoor view</button>
           </div>
         </div>
 
+        <ol class="how-to" aria-label="How to use">
+          <li><b>1</b><span>Choose your college above</span></li>
+          <li><b>2</b><span>Press Get directions and pick two places</span></li>
+          <li><b>3</b><span>Follow the blue line on the map</span></li>
+        </ol>
+
         <div class="map-wrapper card">
-          <div class="live-map-controls"><form id="college-search-form" class="live-map-search"><input id="college-search-input" type="search" placeholder="Search a Bengaluru college" aria-label="Search a Bengaluru college" autocomplete="off" required /><button id="college-search-submit" class="btn btn-primary btn-sm" type="submit">Search</button></form><button id="btn-map-location" class="btn btn-secondary btn-sm">Use my location</button><div id="college-search-results" class="college-search-results hidden" role="listbox" aria-label="College search results"></div></div>
+          <div class="live-map-controls"><form id="college-search-form" class="live-map-search"><input id="college-search-input" type="search" placeholder="Search a place nearby" aria-label="Search a Bengaluru college" autocomplete="off" required /><button id="college-search-submit" class="btn btn-primary btn-sm" type="submit">Search</button></form><button id="btn-map-location" class="btn btn-secondary btn-sm">Use my location</button><div id="college-search-results" class="college-search-results hidden" role="listbox" aria-label="College search results"></div></div>
           <div id="campus-map" class="map-canvas" role="application" aria-label="Interactive Bengaluru map"></div>
           <canvas id="fallback-map-canvas" class="map-canvas hidden"></canvas>
           <div id="map-mode-badge" class="map-overlay-badge">Live map · Bengaluru</div>
         </div>
 
-        <div id="google-route-card" class="card google-route-card"><div class="google-route-header"><div><strong id="google-route-title">Choose a Bengaluru college</strong><p id="google-route-summary" class="muted small">Search for a college, then start live walking guidance from your location.</p></div><button id="btn-route-google" class="btn btn-primary btn-sm" disabled>Walk there</button></div><ol id="google-route-steps" class="google-route-steps"></ol></div>
+        <div id="google-route-card" class="card google-route-card"><div class="google-route-header"><div><strong id="google-route-title">Find a place nearby</strong><p id="google-route-summary" class="muted small">Search for a college, then start live walking guidance from your location.</p></div><button id="btn-route-google" class="btn btn-primary btn-sm" disabled>Walk there</button></div><ol id="google-route-steps" class="google-route-steps"></ol></div>
 
         <div id="map-selection-card" class="card hidden"></div>
       </section>

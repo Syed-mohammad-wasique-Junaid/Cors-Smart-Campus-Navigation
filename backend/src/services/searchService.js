@@ -1,6 +1,8 @@
 /**
  * Deterministic partial-match & alias search across RNSIT buildings, rooms, gates, and landmarks.
  */
+const { DEFAULT_CAMPUS_ID } = require("../data/loadCampuses");
+
 class SearchService {
   constructor(repository) {
     this.repo = repository;
@@ -20,12 +22,12 @@ class SearchService {
     return 0;
   }
 
-  search(rawQuery, { category = null, limit = 20 } = {}) {
+  search(rawQuery, { category = null, limit = 20, campusId = DEFAULT_CAMPUS_ID } = {}) {
     const query = String(rawQuery || "").trim();
     const results = [];
 
     // 1. Buildings
-    for (const b of this.repo.getBuildings()) {
+    for (const b of this.repo.getBuildings(campusId)) {
       if (category && b.category !== category) continue;
       let score = query
         ? Math.max(
@@ -52,6 +54,7 @@ class SearchService {
 
     // 2. Rooms
     for (const r of this.repo.getAllRooms()) {
+      if (this.repo.getBuilding(r.building_id)?.campus_id !== campusId) continue;
       if (category && r.room_type !== category) continue;
       const building = this.repo.getBuilding(r.building_id);
       const floor = this.repo.getFloor(r.floor_id);
@@ -88,7 +91,7 @@ class SearchService {
     }
 
     // 3. Key outdoor nodes (gates, parking)
-    for (const n of this.repo.getNodes()) {
+    for (const n of this.repo.getNodes(campusId)) {
       if (n.node_type !== "campus_gate" && n.node_type !== "parking_area") continue;
       if (category && n.node_type !== category) continue;
       const score = query ? this.scoreText(n.label, query) : 35;

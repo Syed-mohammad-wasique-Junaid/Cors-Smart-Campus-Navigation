@@ -88,10 +88,20 @@ Unified outdoor and multi-floor indoor campus navigation system targeting **RNS 
    - **Smart Canteen Dashboard:** `http://localhost:3000/canteen.html`
    - **Health Check:** `http://localhost:3000/health`
 
+## Adding a College
+
+Imports outdoor buildings and paths from OpenStreetMap (no rooms or QR points). Run from the project root, then restart the server:
+
+```powershell
+node scripts/import_campus.js --name "IIT Tirupati" --radius 800
+```
+
+Imported data is unverified. Data © OpenStreetMap contributors (ODbL).
+
 ## Running Tests
 
 From the workspace root (or `backend` via `npm test`):
 ```powershell
-node --test tests/navigation.test.js tests/positioning.test.js tests/api.test.js tests/campusData.test.js
+node --test tests/navigation.test.js tests/positioning.test.js tests/api.test.js tests/campusData.test.js tests/multiCampus.test.js
 ```
 

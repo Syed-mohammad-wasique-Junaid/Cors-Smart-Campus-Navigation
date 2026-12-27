@@ -31,7 +31,15 @@ class AssistantService {
     return cleaned || String(query || "").trim();
   }
 
-  handleQuery({ query, sessionId = "default", startNodeId = null }) {
+  defaultStartNodeId(campusId) {
+    const nodes = this.navigationEngine.repo.getNodes(campusId);
+    const start =
+      nodes.find((n) => n.node_type === "campus_gate") ||
+      nodes.find((n) => n.node_type === "building_entrance");
+    return start ? start.node_id : null;
+  }
+
+  handleQuery({ query, sessionId = "default", startNodeId = null, campusId = "rnsit-bengaluru" }) {
     const raw = String(query || "").trim();
     if (!raw) {
       return {
@@ -80,7 +88,7 @@ class AssistantService {
     }
 
     const phrase = this.extractSearchPhrase(raw);
-    const matches = this.searchService.search(phrase, { limit: 5 });
+    const matches = this.searchService.search(phrase, { limit: 5, campusId });
 
     if (matches.length === 0) {
       return {
@@ -104,7 +112,7 @@ class AssistantService {
           : null;
 
       const resolvedStartNodeId =
-        startNodeId || pos.node_id || (!startCoords ? "node-main-gate" : null);
+        startNodeId || pos.node_id || (!startCoords ? this.defaultStartNodeId(campusId) : null);
 
       const destPayload =
         topMatch.type === "room"
@@ -130,7 +138,7 @@ class AssistantService {
 
     const startLabel = routeResult
       ? routeResult.startNode.label
-      : "RNSIT Main Gate";
+      : "the campus entrance";
     const reply = routeResult
       ? `Found ${topMatch.title} (${topMatch.subtitle}). ${
           accessibleOnly ? "Accessible route" : "Route"
