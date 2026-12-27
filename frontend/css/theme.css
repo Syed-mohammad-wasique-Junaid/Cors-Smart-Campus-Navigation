@@ -1,0 +1,42 @@
+/* Campus signage look: deep navy signboards, direction-sign yellow, readable Overpass type. */
+:root, :root[data-theme] {
+  --bg: #eef1f6; --surface: #fff; --surface-2: #f5f7fb; --border: #d5dbe7;
+  --text: #13213c; --muted: #52607a; --accent: #1d4ed8; --secondary: #13213c;
+  --sign: #13213c; --signal: #ffc62b;
+}
+body, button, input, select { font-family: Overpass, system-ui, sans-serif; }
+body { background: var(--bg); color: var(--text); }
+.topbar { background: var(--sign); border-bottom: 5px solid var(--signal); flex-wrap: wrap; row-gap: 8px; }
+.topbar .brand-title { color: #fff; font-size: 1.25rem; font-weight: 800; }
+.topbar .brand-sub { color: #c5cfe6; }
+.brand-mark { background: var(--signal); }
+.topbar .top-link, .topbar .btn, .topbar .icon-button { color: #fff; background: transparent; border-color: #ffffff40; }
+.topbar .top-link:hover, .topbar .top-link.active { background: var(--signal); color: var(--sign); }
+.topbar .btn:hover { background: #ffffff1f; }
+.topbar .location-pill, .topbar #positioning-pill { color: #fff; }
+.campus-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px clamp(12px, 4vw, 40px); background: #fff; border-bottom: 1px solid var(--border); }
+.campus-bar label { font-weight: 800; }
+.campus-bar select { flex: 1 1 220px; max-width: 420px; padding: 10px 12px; font-size: 1rem; border: 2px solid var(--sign); border-radius: 8px; background: #fff; color: var(--sign); }
+#campus-data-label { background: #fff3cc; color: #6b4e00; border-radius: 999px; padding: 4px 12px; font-weight: 700; }
+#map-campus-title { font-size: clamp(1.5rem, 3.5vw, 2.4rem); font-weight: 800; line-height: 1.15; }
+.btn { border-radius: 8px; font-weight: 700; min-height: 40px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-go { background: var(--signal); color: var(--sign); border: 0; font-size: 1.05rem; padding: 12px 24px; }
+.map-wrapper { border: 2px solid var(--sign); border-radius: 14px; overflow: hidden; }
+#screen-map .map-wrapper { min-height: 62vh; }
+.how-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; margin: 0 0 14px; padding: 0; list-style: none; background: var(--sign); color: #fff; border-radius: 10px; }
+.how-to li { padding: 12px 16px; display: flex; gap: 10px; align-items: center; }
+.how-to b { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--signal); color: var(--sign); }
+.bottom-nav .nav-tab.active { background: var(--sign); color: var(--signal); }
+.splash-overlay { z-index: 1000; }
+.splash-badge { background: var(--signal); color: var(--sign); }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+.map-wrapper { isolation: isolate; position: relative; }
+@media (max-width: 620px) {
+  .how-to { display: none; }
+  .topbar { flex-wrap: nowrap; padding-inline: 10px; }
+  .topbar .brand-title { font-size: 1rem; }
+  .topbar .brand-sub, .topbar .location-pill, .topbar #positioning-pill { display: none; }
+  .topbar .btn { padding: 6px 8px; font-size: .78rem; min-height: 36px; }
+  .campus-bar { padding-block: 8px; gap: 6px; }
+}

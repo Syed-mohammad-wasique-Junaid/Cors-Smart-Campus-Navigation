@@ -3,6 +3,8 @@
 Update this file in the same commit as every code change.
 
 ## Change log
+| 27 Dec 2026 | 2 | Redesigned the interface for clarity and phones | Prepared by Claude, committed by Syed | 19 of 19 tests; team browser check pending |
+
 | 27 Dec 2026 | 2 | Replaced sample RNSIT outdoor paths with OpenStreetMap data | Prepared by Claude, committed by Syed | 19 of 19 tests; campus check pending |
 
 | 27 Dec 2026 | 2 | Fixed blocked map tiles by sending the site address as referrer | Syed, with Claude | Map check pending |
