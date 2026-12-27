@@ -359,6 +359,19 @@ class NavigationEngine {
           continue;
         }
 
+        // Join the many short pieces of an imported path into one step.
+        if (type === "walk" && toNode.label === "Path junction") {
+          text = "Follow the path";
+          const last = instructions[instructions.length - 1];
+          if (last && last.instruction.startsWith("Follow the path")) {
+            last.distance += edge.distance;
+            last.estimatedTimeSeconds += edge.estimated_travel_time;
+            last.nodeId = toNode.node_id;
+            last.instruction = `Follow the path for ${Math.round(last.distance)} m`;
+            continue;
+          }
+        }
+
         instructions.push({
           step: stepCounter++,
           type,
