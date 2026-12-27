@@ -6,7 +6,7 @@
   <title>Smart Campus Navigation — RNSIT &amp; SOI CORS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="vendor/leaflet.css" />
   <link rel="stylesheet" href="css/nav.css" />
   <link rel="stylesheet" href="css/theme.css" />
 </head>
@@ -145,6 +145,7 @@
           <div class="btn-group-wrap">
             <button id="btn-map-center" class="btn btn-ghost btn-sm" disabled>Show whole campus</button>
             <button class="btn btn-go" data-nav="screen-navigation">Get directions</button>
+            <a class="btn btn-ghost btn-sm" href="accuracy.html">Accuracy test</a>
             <button id="btn-map-indoor" class="btn btn-secondary btn-sm">Indoor view</button>
           </div>
         </div>
@@ -519,8 +520,9 @@
     </div>
   </aside>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="vendor/leaflet.js"></script>
   <script type="module" src="js/navApp.js"></script>
+  <script src="js/offline.js"></script>
 </body>
 </html>
 
