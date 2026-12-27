@@ -11,6 +11,7 @@ Update this file in the same commit as every code change.
 
 | Date | Phase | What was done | Done by | How it was checked |
 |---|---|---|---|---|
+| 27 Dec 2026 | 3 | Added accuracy test screen and offline mode | Prepared by Claude, committed by Syed | Automated and headless browser checks; phone test pending |
 | 26 Dec 2026 | 2 | Added campus picker, per-college search, routing and map, and an OpenStreetMap import tool | Prepared by Claude, committed by Syed | 19 of 19 tests; team browser test pending |
 | 26 Dec 2026 | 2 | Moved each college's data into its own file in `backend/src/data/campuses/` and added a loader that rejects duplicate IDs | Prepared by Claude, committed by Syed | 16 of 16 tests; merged data matches the old RNSIT data |
 | 26 Dec 2026 | 1 | Fixed vulnerable packages, protected path closures, rate limited scans, added `.env.example`, removed outdated documents | Prepared by Claude, committed by Syed | 14 of 14 tests; 0 vulnerabilities |

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accuracy test</title>
+  <link rel="stylesheet" href="css/accuracy.css" />
+</head>
+<body>
+  <a href="/">Back to map</a>
+  <h1>Accuracy test</h1>
+  <p>Stand on a point whose true position you know, then record 20 readings.</p>
+  <label>Point name <input id="name" placeholder="Library entrance" /></label>
+  <label>True latitude <input id="lat" inputmode="decimal" /></label>
+  <label>True longitude <input id="lon" inputmode="decimal" /></label>
+  <label>Method
+    <select id="method"><option>Phone GPS</option><option>CORS corrected</option></select>
+  </label>
+  <button id="record">Record 20 readings</button>
+  <p id="status" role="status"></p>
+  <div class="scroll"><table><thead><tr><th>Point</th><th>Method</th><th>Readings</th><th>Mean error (m)</th><th>95% within (m)</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <button id="export">Download CSV</button>
+  <button id="clear">Clear results</button>
+  <script src="js/accuracy.js"></script>
+</body>
+</html>
