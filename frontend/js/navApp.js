@@ -455,6 +455,7 @@ function renderActiveNavigation() {
   steps.forEach((s, idx) => {
     const li = document.createElement("li");
     li.className = `step-row${idx === stepIdx ? " active-step" : ""}`;
+    li.dataset.nodeId = s.nodeId || "";
     const left = document.createElement("div");
     left.textContent = `${s.step}. ${s.instruction}`;
     const right = document.createElement("span");

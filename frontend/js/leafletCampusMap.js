@@ -215,6 +215,8 @@ export class LeafletCampusMap {
   setGraph(graph) {
     const campus = graph?.campus;
     if (!this.map || !campus) return;
+    this.graph = graph;
+    this.drawClosures();
     CENTER = [campus.latitude, campus.longitude];
     AREA = { south: campus.latitude - 0.25, north: campus.latitude + 0.25, west: campus.longitude - 0.25, east: campus.longitude + 0.25 };
     this.map.setView(CENTER, 16);
@@ -234,8 +236,29 @@ export class LeafletCampusMap {
         .on("click", () => this.selectCollege({ geometry: { coordinates: [b.longitude, b.latitude] }, properties: { name: b.building_name } }));
     }
   }
+  // Draws closed paths in red over the campus map.
+  async drawClosures() {
+    if (!this.map || !this.graph) return;
+    try {
+      const { closures } = await (await fetch("/api/closures")).json();
+      this.closureLayer?.remove();
+      this.closureLayer = L.layerGroup().addTo(this.map);
+      const closed = new Set(closures.filter((c) => c.active).map((c) => c.edge_id));
+      const nodes = new Map(this.graph.outdoorNodes.map((n) => [n.node_id, [n.latitude, n.longitude]]));
+      for (const e of this.graph.outdoorEdges) {
+        const line = [nodes.get(e.source_node_id), nodes.get(e.destination_node_id)];
+        if (closed.has(e.edge_id) && line[0] && line[1]) {
+          L.polyline(line, { color: "#dc2626", weight: 8 }).bindTooltip("Path closed").addTo(this.closureLayer);
+        }
+      }
+    } catch {
+      // Offline: keep whatever is already drawn.
+    }
+  }
+
   setRoute(route) {
     if (!this.map) return;
+    this.drawClosures();
     this.campusRoute?.remove();
     this.campusRoute = null;
     const points = (route?.outdoorCoordinates || []).map(([lon, lat]) => [lat, lon]);
