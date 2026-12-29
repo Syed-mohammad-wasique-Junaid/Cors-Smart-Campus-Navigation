@@ -1,4 +1,4 @@
-# Project Progress
+﻿# Project Progress
 
 Campus Wayfinder · CORS Hackathon 2026, Smart Campus Navigation
 Status as of 27 December 2026
@@ -11,9 +11,9 @@ Update this file in the same commit as every code change.
 
 | Date | Phase | What was done | Done by | How it was checked | On GitHub |
 |---|---|---|---|---|---|
-| 27 Dec 2026 | 3 | Kept RNSIT routes inside campus, showed closed paths in red, fixed saving of offline routes | Claude + Syed | 19 of 19 tests; closure and detour checked in headless browser; campus and offline retest pending | Not pushed |
-| 27 Dec 2026 | 3 | Voice guidance reads one step at a time and advances at each checkpoint | Claude + Syed | Headless browser with simulated location; phone walk pending | Not pushed |
-| 27 Dec 2026 | 3 | Added QR start-point posters, spoken directions and a path closing screen | Claude + Syed | 19 of 19 tests; headless browser; path closing tried on laptop; phone test pending | Not pushed |
+| 27 Dec 2026 | 3 | Kept RNSIT routes inside campus, showed closed paths in red, fixed saving of offline routes | Claude + Syed | 19 of 19 tests; closure and detour checked in headless browser; campus and offline retest pending | Branch qr-voice-admin |
+| 27 Dec 2026 | 3 | Voice guidance reads one step at a time and advances at each checkpoint | Claude + Syed | Headless browser with simulated location; phone walk pending | Branch qr-voice-admin |
+| 27 Dec 2026 | 3 | Added QR start-point posters, spoken directions and a path closing screen | Claude + Syed | 19 of 19 tests; headless browser; path closing tried on laptop; phone test pending | Branch qr-voice-admin |
 | 27 Dec 2026 | 3 | Added accuracy test screen and offline mode (saving planned routes was faulty, fixed above) | Claude + Syed | 19 of 19 tests; headless browser; phone test pending | Merged (#4) |
 | 27 Dec 2026 | 2 | Drew the chosen route on the map with Start and Destination markers | Claude + Syed | 19 of 19 tests | Merged (#3) |
 | 27 Dec 2026 | 2 | Redesigned the interface for clarity and phone screens | Claude + Syed | 19 of 19 tests; headless browser | Merged (#3) |
