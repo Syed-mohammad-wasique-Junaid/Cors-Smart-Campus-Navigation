@@ -40,3 +40,30 @@ body { background: var(--bg); color: var(--text); }
   .topbar .btn { padding: 6px 8px; font-size: .78rem; min-height: 36px; }
   .campus-bar { padding-block: 8px; gap: 6px; }
 }
+
+/* Motion */
+.quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.quick-row strong { align-self: center; }
+.quick { padding: 10px 16px; border: 2px solid var(--sign); border-radius: 999px; background: #fff; color: var(--sign); font-weight: 700; cursor: pointer; transition: transform .15s, background .15s; }
+.quick:hover { background: var(--signal); transform: translateY(-2px); }
+.btn:active, .quick:active { transform: scale(.96); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes flow { to { stroke-dashoffset: -40; } }
+.screen.active, .splash-overlay > * { animation: rise .35s ease-out; }
+.quick { animation: rise .35s ease-out backwards; }
+.quick:nth-of-type(2) { animation-delay: .06s; }
+.quick:nth-of-type(3) { animation-delay: .12s; }
+.quick:nth-of-type(4) { animation-delay: .18s; }
+.leaflet-overlay-pane path[stroke="#1677ff"] { stroke-dasharray: 14 6; animation: flow 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Greeter */
+.greeter[hidden], .greeter-launch[hidden] { display: none; }
+.greeter { position: fixed; z-index: 950; right: 12px; bottom: 84px; width: min(360px, calc(100vw - 24px)); padding: 16px; background: var(--sign); color: #fff; border-top: 5px solid var(--signal); border-radius: 14px; box-shadow: 0 12px 30px #0005; animation: rise .35s ease-out; }
+.greeter p { margin: 0 0 10px; font-weight: 700; }
+.greeter form { display: flex; gap: 8px; margin-bottom: 8px; }
+.greeter input { flex: 1; min-width: 0; padding: 10px; border-radius: 8px; border: 0; font-size: 1rem; }
+.greeter .mic, .greeter .close { background: transparent; color: #fff; border: 1px solid #ffffff66; margin-right: 8px; }
+.greeter-launch { position: fixed; z-index: 950; right: 12px; bottom: 84px; padding: 14px 18px; border: 0; border-radius: 999px; background: var(--signal); color: var(--sign); font-weight: 800; box-shadow: 0 6px 18px #0004; cursor: pointer; }

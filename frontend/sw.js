@@ -1,7 +1,7 @@
 // Network first; the saved copy is used only when the network fails.
 const CACHE = "wayfinder-v2";
 const SHELL = ["/", "/accuracy.html", "/css/nav.css", "/css/theme.css", "/css/accuracy.css",
-  "/vendor/leaflet.css", "/vendor/leaflet.js", "/js/accuracy.js", "/js/offline.js", "/js/extras.js", "/js/api.js", "/js/navApp.js",
+  "/vendor/leaflet.css", "/vendor/leaflet.js", "/js/accuracy.js", "/js/offline.js", "/js/extras.js", "/js/greeter.js", "/js/api.js", "/js/navApp.js",
   "/js/leafletCampusMap.js", "/js/mapRenderer.js", "/js/positioningClient.js"];
 
 self.addEventListener("install", (event) => {

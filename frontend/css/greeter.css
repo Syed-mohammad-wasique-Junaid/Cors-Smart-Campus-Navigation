@@ -1,0 +1,20 @@
+.va[hidden], .va-launch[hidden] { display: none; }
+.va { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; overflow-y: auto; background: radial-gradient(circle at 50% 35%, #1e3a6e, #0a1124 75%); color: #fff; text-align: center; animation: va-in .4s ease-out; }
+.va-orb { position: relative; width: 190px; height: 190px; flex: none; border: 0; padding: 0; border-radius: 50%; overflow: hidden; background: #0b3a8f; cursor: pointer; box-shadow: 0 0 60px #38bdf8aa; animation: va-bob 4s ease-in-out infinite; }
+.va-orb i { position: absolute; width: 260px; height: 260px; left: -35px; top: 60px; border-radius: 42%; background: #38bdf8bb; animation: va-spin 7s linear infinite; }
+.va-orb i:nth-child(2) { top: 75px; border-radius: 38%; background: #a78bfa99; animation-duration: 5s; animation-direction: reverse; }
+.va-orb i:nth-child(3) { top: 92px; border-radius: 45%; background: #5eead4aa; animation-duration: 9s; }
+.va.active .va-orb { box-shadow: 0 0 90px #5eead4; animation-duration: 1.2s; }
+.va.active .va-orb i { animation-duration: 1.6s; }
+.va-text { margin: 0; max-width: 520px; font-size: 1.4rem; font-weight: 700; }
+.va-hint { margin: 0; color: #b6c2df; }
+.va form { display: flex; gap: 8px; width: min(440px, 100%); }
+.va input { flex: 1; min-width: 0; padding: 12px 16px; border: 0; border-radius: 999px; font-size: 1rem; }
+.va button.va-pill { padding: 12px 20px; border: 1px solid #ffffff66; border-radius: 999px; background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+.va button.va-go { background: #ffc62b; border-color: #ffc62b; color: #13213c; }
+.va-launch { position: fixed; z-index: 950; right: 12px; bottom: 84px; width: 62px; height: 62px; border: 0; border-radius: 50%; background: conic-gradient(#38bdf8, #a78bfa, #5eead4, #38bdf8); color: #fff; font-weight: 800; box-shadow: 0 6px 20px #38bdf899; cursor: pointer; }
+@keyframes va-in { from { opacity: 0; transform: scale(1.04); } }
+@keyframes va-spin { to { transform: rotate(360deg); } }
+@keyframes va-bob { 50% { transform: translateY(-10px) scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .va, .va-orb, .va-orb i { animation: none !important; } }
+.va { background: rgba(10, 17, 36, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
