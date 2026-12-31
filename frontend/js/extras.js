@@ -82,3 +82,43 @@ if (steps && "speechSynthesis" in window) {
   new MutationObserver(speak).observe(steps, { childList: true });
   stop();
 }
+
+// One-tap destinations for the places people ask for most.
+const howTo = document.querySelector(".how-to");
+if (howTo) {
+  const campus = encodeURIComponent(localStorage.getItem("scn_campus_id") || "rnsit-bengaluru");
+  fetch(`/api/graph?campusId=${campus}`)
+    .then((r) => r.json())
+    .then(({ buildings }) => {
+      const row = document.createElement("div");
+      row.className = "quick-row";
+      for (const word of ["library", "canteen", "admin", "auditorium", "hostel"]) {
+        const place = buildings.find((b) => b.building_name.toLowerCase().includes(word));
+        if (!place) continue;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "quick";
+        chip.textContent = place.building_name;
+        chip.addEventListener("click", () => {
+          document.querySelector('[data-nav="screen-navigation"]').click();
+          // Without a known location, start from the main gate (or the first gate).
+          const origin = document.getElementById("route-origin-select");
+          if (!origin.value) {
+            const gate = [...origin.options].find((o) => o.value === "node-main-gate") ||
+              [...origin.options].find((o) => /gate/i.test(o.textContent));
+            if (gate) origin.value = gate.value;
+          }
+          const input = document.getElementById("route-destination-input");
+          input.value = place.building_name;
+          input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+        });
+        row.append(chip);
+      }
+      if (!row.children.length) return;
+      const label = document.createElement("strong");
+      label.textContent = "Take me to:";
+      row.prepend(label);
+      howTo.before(row);
+    })
+    .catch(() => {});
+}

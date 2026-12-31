@@ -1,7 +1,7 @@
 ﻿# Project Progress
 
 Campus Wayfinder · CORS Hackathon 2026, Smart Campus Navigation
-Status as of 27 December 2026
+Status as of 30 December 2026
 
 Update this file in the same commit as every code change.
 
@@ -11,6 +11,8 @@ Update this file in the same commit as every code change.
 
 | Date | Phase | What was done | Done by | How it was checked | On GitHub |
 |---|---|---|---|---|---|
+| 30 Dec 2026 | 3 | Added a voice greeter that asks for a destination, with typing as fallback | Claude + Syed | 19 of 19 tests; typed input checked in headless browser; microphone test pending | Branch ui-polish |
+| 30 Dec 2026 | 3 | Rewrote the README, added animations and one-tap destinations | Claude + Syed | 19 of 19 tests; headless browser | Branch ui-polish |
 | 27 Dec 2026 | 3 | Kept RNSIT routes inside campus, showed closed paths in red, fixed saving of offline routes | Claude + Syed | 19 of 19 tests; closure and detour checked in headless browser; campus and offline retest pending | Branch qr-voice-admin |
 | 27 Dec 2026 | 3 | Voice guidance reads one step at a time and advances at each checkpoint | Claude + Syed | Headless browser with simulated location; phone walk pending | Branch qr-voice-admin |
 | 27 Dec 2026 | 3 | Added QR start-point posters, spoken directions and a path closing screen | Claude + Syed | 19 of 19 tests; headless browser; path closing tried on laptop; phone test pending | Branch qr-voice-admin |
@@ -51,7 +53,7 @@ Update this file in the same commit as every code change.
 - [ ] Photo-guided indoor directions
 
 ### Phase 4: Real data and CORS
-- [ ] Get CORS access to the whole team (team lead is resolving an issue)
+- [ ] CORS access: login and password received; host, port and mountpoint still needed
 - [ ] Walk RNSIT and confirm paths, main gate, boundary and CSE block
 - [ ] Survey real indoor data for one route (current rooms are sample data)
 - [ ] Record accuracy with and without CORS correction
@@ -61,6 +63,6 @@ Update this file in the same commit as every code change.
 - [ ] Deploy with HTTPS
 - [ ] Test on real phones
 - [ ] Technical report and validation results
-- [ ] README update
+- [x] README update
 - [ ] Demo video or presentation, if asked
 - [ ] Confirm the submission deadline
